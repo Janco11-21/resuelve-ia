@@ -285,23 +285,52 @@ hablar(answer);
  send.disabled=false;
  input.focus();
 }
+
+let reconocimiento=null;
+
 function iniciarVoz(){
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
  if(!SpeechRecognition){
-  alert("Tu navegador no admite el micrófono. Prueba con Chrome.");
+  alert("Tu navegador no admite reconocimiento de voz.");
   return;
  }
- const recognition=new SpeechRecognition();
- recognition.lang="es-ES";
- recognition.onresult=(event)=>{
+
+ if(reconocimiento){
+  reconocimiento.abort();
+ }
+
+ reconocimiento=new SpeechRecognition();
+ reconocimiento.lang="es-ES";
+ reconocimiento.continuous=false;
+ reconocimiento.interimResults=false;
+ reconocimiento.maxAlternatives=1;
+
+ reconocimiento.onstart=()=>{
+  document.getElementById("voiceBtn").textContent="🔴";
+ };
+
+ reconocimiento.onresult=(event)=>{
   input.value=event.results[0][0].transcript;
  };
- recognition.onerror=(event)=>{
- alert("Error del micrófono: "+event.error);
-};
- recognition.start();
-}
 
+ reconocimiento.onerror=(event)=>{
+  if(event.error!=="aborted"){
+   alert("Error de voz: "+event.error);
+  }
+ };
+
+ reconocimiento.onend=()=>{
+  document.getElementById("voiceBtn").textContent="🎙️";
+  reconocimiento=null;
+ };
+
+ try{
+  reconocimiento.start();
+ }catch(e){
+  alert("No se pudo iniciar el micrófono. Inténtalo otra vez.");
+ }
+}
 function hablar(texto){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
