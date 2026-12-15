@@ -33,42 +33,47 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
       return res.status(500).json({
-        error: "Falta configurar la API."
+        error: "Falta configurar la clave de Gemini."
       });
     }
 
-    const content = [];
+    const parts = [];
 
     if (message?.trim()) {
-      content.push({
-        type: "input_text",
+      parts.push({
         text: message.slice(0, 12000)
       });
     }
 
     if (imageBase64) {
-      content.push({
-        type: "input_image",
-        image_url: `data:${imageMimeType || "image/jpeg"};base64,${imageBase64}`
+      parts.push({
+        inline_data: {
+          mime_type: imageMimeType || "image/jpeg",
+          data: imageBase64
+        }
       });
     }
 
     const response = await fetch(
-      "https://api.openai.com/v1/responses",
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-          instructions: "Eres RESUELVE, una asistente útil y amable. Responde en español, de forma sencilla y clara.",
-          input: [{
+          system_instruction: {
+            parts: [{
+              text: "Eres RESUELVE, una asistente útil y amable. Responde siempre en español, de forma sencilla y clara."
+            }]
+          },
+          contents: [{
             role: "user",
-            content
+            parts
           }]
         })
       }
@@ -78,14 +83,12 @@ app.post("/chat", async (req, res) => {
 
     if (!response.ok) {
       return res.status(500).json({
-        error: data.error?.message || "Error de conexión con la IA."
+        error: data.error?.message || "Error al conectar con Gemini."
       });
     }
 
-    const answer = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
+    const answer = (data.candidates?.[0]?.content?.parts || [])
+      .map(part => part.text || "")
       .join("\n");
 
     res.json({ answer });
