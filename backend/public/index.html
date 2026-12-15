@@ -43,7 +43,11 @@ textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:
 <body>
 <header>
  <div class="logo"><div class="logo-icon">R</div> RESUELVE IA</div>
- <div class="status">● Asistente activo</div>
+ <div style="display:flex;gap:8px;align-items:center">
+ <button onclick="mostrarHistorial()" style="background:#29243f;color:white;border:1px solid #55458a;padding:9px;border-radius:10px">📚 Historial</button>
+ <button onclick="nuevoChat()" style="background:#6546ce;color:white;border:0;padding:9px;border-radius:10px">＋ Nuevo</button>
+ <div class="status">● Activo</div>
+</div>
 </header>
 
 <main>
