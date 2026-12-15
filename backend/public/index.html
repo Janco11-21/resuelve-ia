@@ -139,9 +139,35 @@ async function sendMessage(){
  document.getElementById("welcome").style.display="none";
  document.getElementById("suggestions").style.display="none";
 
- addMessage(message||(selectedImage?"Analiza esta imagen":"") ,"user");
- input.value="";
+ if(selectedImage){
+ const imageUrl=URL.createObjectURL(selectedImage);
+ const div=document.createElement("div");
+ div.className="msg user";
 
+ const img=document.createElement("img");
+ img.src=imageUrl;
+ img.style.maxWidth="220px";
+ img.style.maxHeight="220px";
+ img.style.display="block";
+ img.style.borderRadius="12px";
+ img.style.marginBottom="8px";
+
+ div.appendChild(img);
+
+ if(message){
+  const text=document.createElement("div");
+  text.textContent=message;
+  div.appendChild(text);
+ }else{
+  const text=document.createElement("div");
+  text.textContent="Analiza esta imagen";
+  div.appendChild(text);
+ }
+
+ chat.appendChild(div);
+}else{
+ addMessage(message,"user");
+}
  const image=selectedImage;
  removeImage();
 
