@@ -296,7 +296,9 @@ function iniciarVoz(){
  recognition.onresult=(event)=>{
   input.value=event.results[0][0].transcript;
  };
- recognition.onerror=()=>alert("No se pudo escuchar. Comprueba el permiso del micrófono.");
+ recognition.onerror=(event)=>{
+ alert("Error del micrófono: "+event.error);
+};
  recognition.start();
 }
 
