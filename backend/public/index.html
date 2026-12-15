@@ -76,6 +76,7 @@ textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:
 <div class="composer">
  <div id="preview"><img id="previewImg" alt="Imagen adjunta"><button onclick="removeImage()">Quitar imagen ✕</button></div>
  <div class="compose-inner">
+<button class="action" id="voiceBtn" onclick="iniciarVoz()">🎙️</button>
   <button class="action" onclick="document.getElementById('file').click()">＋</button>
   <input id="file" type="file" accept="image/*" hidden onchange="selectImage(event)">
   <textarea id="message" placeholder="Escribe tu pregunta..." rows="1"></textarea>
@@ -274,6 +275,7 @@ async function sendMessage(){
   if(!response.ok)throw new Error(data.error||"No se pudo obtener respuesta.");
   const answer=data.answer||"No he podido generar una respuesta.";
   loading.textContent=answer;
+hablar(answer);
   guardarMensaje("bot",answer);
  }catch(error){
   const errorText="Ha ocurrido un error: "+error.message;
@@ -283,7 +285,29 @@ async function sendMessage(){
  send.disabled=false;
  input.focus();
 }
+function iniciarVoz(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Tu navegador no admite el micrófono. Prueba con Chrome.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="es-ES";
+ recognition.onresult=(event)=>{
+  input.value=event.results[0][0].transcript;
+ };
+ recognition.onerror=()=>alert("No se pudo escuchar. Comprueba el permiso del micrófono.");
+ recognition.start();
+}
 
+function hablar(texto){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const voz=new SpeechSynthesisUtterance(texto);
+ voz.lang="es-ES";
+ voz.rate=1;
+ speechSynthesis.speak(voz);
+}
 input.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!event.shiftKey){
   event.preventDefault();
