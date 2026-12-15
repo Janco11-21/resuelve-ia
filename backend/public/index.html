@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resuelve IA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #0c0b16;
+      color: white;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      min-height: 90vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 10px;
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      margin: auto;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin: 18px 0 8px;
+    }
+
+    h1 span {
+      color: #a78bfa;
+    }
+
+    .subtitle {
+      color: #aaa5bd;
+      font-size: 15px;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .suggestions button {
+      background: #19172a;
+      color: #ddd6fe;
+      border: 1px solid #39334f;
+      border-radius: 20px;
+      padding: 11px 15px;
+      cursor: pointer;
+    }
+
+    .chat {
+      flex: 1;
+      padding: 15px 0;
+    }
+
+    .message {
+      background: #1b1930;
+      border: 1px solid #34304b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #5140a5;
+      border-color: #6d5bd0;
+      margin-left: 35px;
+    }
+
+    .assistant {
+      margin-right: 35px;
+    }
+
+    .input-area {
+      position: sticky;
+      bottom: 0;
+      background: #0c0b16;
+      padding: 15px 0;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+      background: #19172a;
+      border: 1px solid #494064;
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      color: white;
+      border: none;
+      outline: none;
+      resize: none;
+      min-height: 45px;
+      font-size: 16px;
+      padding: 12px 5px;
+    }
+
+    textarea::placeholder {
+      color: #8d879f;
+    }
+
+    .send {
+      background: linear-gradient(135deg, #8b5cf6, #5b4bd8);
+      color: white;
+      border: none;
+      border-radius: 13px;
+      padding: 0 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .send:disabled {
+      opacity: .5;
+    }
+
+    footer {
+      text-align: center;
+      color: #77718b;
+      font-size: 12px;
+      padding: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <header>
+      <div class="logo">R</div>
+      <h1>RESUELVE <span>IA</span></h1>
+      <p class="subtitle">Tu inteligencia artificial para resolver cualquier duda.</p>
+    </header>
+
+    <div class="suggestions">
+      <button onclick="suggest('Ayúdame con un problema')">💡 Resolver un problema</button>
+      <button onclick="suggest('Explícame algo paso a paso')">📚 Aprender</button>
+      <button onclick="suggest('Dame ideas para mi negocio')">🚀 Ideas</button>
+    </div>
+
+    <section class="chat" id="chat">
+      <div class="message assistant">
+        ¡Hola! 👋 Soy Resuelve IA.
+
+        Pregúntame lo que quieras y te ayudaré a encontrar una solución.
+      </div>
+    </section>
+
+    <div class="input-area">
+      <div class="input-box">
+        <textarea id="message" placeholder="Escribe tu pregunta aquí..." rows="1"></textarea>
+        <button class="send" id="send" onclick="sendMessage()">Enviar</button>
+      </div>
+    </div>
+
+    <footer>RESUELVE IA · Tu asistente inteligente</footer>
+
+  </main>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("message");
+    const sendButton = document.getElementById("send");
+
+    function suggest(text) {
+      input.value = text;
+      input.focus();
+    }
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = "message " + type;
+      div.textContent = text;
+      chat.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth", block: "end" });
+      return div;
+    }
+
+    async function sendMessage() {
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      addMessage(message, "user");
+      input.value = "";
+      sendButton.disabled = true;
+
+      const loading = addMessage("Resuelve IA está pensando...", "assistant");
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Ha ocurrido un error.");
+        }
+
+        loading.textContent = data.answer || "No he podido generar una respuesta.";
+
+      } catch (error) {
+        loading.textContent = "Error: " + error.message;
+      }
+
+      sendButton.disabled = false;
+      input.focus();
+    }
+
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
