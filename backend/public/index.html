@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,10 +9,13 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b14;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-header{height:70px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252538;background:#10101c}
-.logo{display:flex;align-items:center;gap:10px;font-weight:bold;letter-spacing:1px}
+header{min-height:70px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #252538;background:#10101c}
+.logo{display:flex;align-items:center;gap:8px;font-weight:bold;letter-spacing:1px;font-size:14px}
 .logo-icon{background:linear-gradient(135deg,#815cff,#23c8d8);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:22px}
-.status{font-size:12px;color:#62e6b1;background:#17352d;padding:8px 12px;border-radius:20px}
+.status{font-size:11px;color:#62e6b1;background:#17352d;padding:8px;border-radius:20px}
+.head-buttons{display:flex;gap:6px;align-items:center}
+.head-buttons button{color:white;padding:9px 10px;border-radius:10px;border:1px solid #55458a;background:#29243f;cursor:pointer}
+.head-buttons .new{background:#6546ce;border:0}
 main{max-width:850px;margin:auto;padding:35px 18px 150px}
 .hero{text-align:center;margin:35px 0}
 .hero h1{font-size:34px;margin:0 0 12px}
@@ -27,7 +31,7 @@ main{max-width:850px;margin:auto;padding:35px 18px 150px}
 .msg{max-width:85%;padding:14px 16px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:#6546ce;border-bottom-right-radius:4px}
 .bot{align-self:flex-start;background:#1b1b2b;border:1px solid #303047;border-bottom-left-radius:4px}
-.composer{position:fixed;bottom:0;left:0;right:0;padding:15px;background:linear-gradient(transparent,#0b0b14 20%);}
+.composer{position:fixed;bottom:0;left:0;right:0;padding:15px;background:linear-gradient(transparent,#0b0b14 20%);z-index:2}
 .compose-inner{max-width:850px;margin:auto;background:#171725;border:1px solid #393950;border-radius:18px;padding:10px;display:flex;align-items:flex-end;gap:8px}
 textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:0;font:15px Arial;padding:12px;min-height:45px;max-height:130px}
 .action{border:0;border-radius:12px;padding:12px 15px;background:#28283a;color:white;font-size:18px;cursor:pointer}
@@ -37,58 +41,85 @@ textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:
 #preview img{height:65px;border-radius:10px}
 #preview button{background:#333;color:white;border:0;border-radius:8px;padding:6px;margin-left:8px}
 .note{text-align:center;color:#77778b;font-size:11px;margin-top:8px}
-@media(max-width:600px){.hero h1{font-size:27px}.cards{grid-template-columns:1fr}.card{padding:13px}.hero{margin:20px 0}.msg{max-width:92%}}
+#historyModal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;padding:18px}
+.history-box{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:#171725;border:1px solid #393950;border-radius:18px;padding:18px}
+.history-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.history-top h2{margin:0;font-size:20px}
+.history-top button,.history-item button{background:#29243f;color:white;border:1px solid #55458a;border-radius:9px;padding:9px;cursor:pointer}
+.history-item{display:flex;gap:8px;align-items:center;border-top:1px solid #303047;padding:10px 0}
+.history-item .open-chat{flex:1;text-align:left;background:#222235;color:white;border:0;border-radius:9px;padding:12px;overflow-wrap:anywhere}
+.empty-history{color:#aaa;text-align:center;padding:25px 5px}
+@media(max-width:600px){.hero h1{font-size:27px}.cards{grid-template-columns:1fr}.card{padding:13px}.hero{margin:20px 0}.msg{max-width:92%}.status{display:none}}
 </style>
 </head>
 <body>
 <header>
  <div class="logo"><div class="logo-icon">R</div> RESUELVE IA</div>
- <div style="display:flex;gap:8px;align-items:center">
- <button onclick="mostrarHistorial()" style="background:#29243f;color:white;border:1px solid #55458a;padding:9px;border-radius:10px">📚 Historial</button>
- <button onclick="nuevoChat()" style="background:#6546ce;color:white;border:0;padding:9px;border-radius:10px">＋ Nuevo</button>
- <div class="status">● Activo</div>
-</div>
+ <div class="head-buttons">
+  <button onclick="mostrarHistorial()">📚 Historial</button>
+  <button class="new" onclick="nuevoChat()">＋ Nuevo</button>
+  <div class="status">● Activo</div>
+ </div>
 </header>
-
 <main>
  <section class="hero" id="welcome">
   <h1>¿Qué necesitas <span>resolver hoy?</span></h1>
   <p>Estoy aquí para ayudarte. Pregunta lo que quieras.</p>
  </section>
-
  <section class="cards" id="suggestions">
-  <button class="card" onclick="suggest('Ayúdame a resolver un problema')">
-   <div class="emoji">💡</div><b>Resolver problemas</b><small>Encuentra soluciones paso a paso.</small>
-  </button>
-  <button class="card" onclick="suggest('Explícame algo que quiero aprender')">
-   <div class="emoji">📚</div><b>Aprender</b><small>Entiende cualquier tema fácilmente.</small>
-  </button>
-  <button class="card" onclick="suggest('Dame ideas creativas para un proyecto')">
-   <div class="emoji">🚀</div><b>Crear ideas</b><small>Inspírate y crea algo nuevo.</small>
-  </button>
+  <button class="card" onclick="suggest('Ayúdame a resolver un problema')"><div class="emoji">💡</div><b>Resolver problemas</b><small>Encuentra soluciones paso a paso.</small></button>
+  <button class="card" onclick="suggest('Explícame algo que quiero aprender')"><div class="emoji">📚</div><b>Aprender</b><small>Entiende cualquier tema fácilmente.</small></button>
+  <button class="card" onclick="suggest('Dame ideas creativas para un proyecto')"><div class="emoji">🚀</div><b>Crear ideas</b><small>Inspírate y crea algo nuevo.</small></button>
  </section>
-
  <div id="chat"></div>
 </main>
-
 <div class="composer">
- <div id="preview">
-  <img id="previewImg" alt="Imagen adjunta">
-  <button onclick="removeImage()">Quitar imagen ✕</button>
- </div>
+ <div id="preview"><img id="previewImg" alt="Imagen adjunta"><button onclick="removeImage()">Quitar imagen ✕</button></div>
  <div class="compose-inner">
-  <button class="action" onclick="document.getElementById('file').click()" title="Adjuntar imagen">＋</button>
+  <button class="action" onclick="document.getElementById('file').click()">＋</button>
   <input id="file" type="file" accept="image/*" hidden onchange="selectImage(event)">
   <textarea id="message" placeholder="Escribe tu pregunta..." rows="1"></textarea>
   <button class="action send" id="send" onclick="sendMessage()">Enviar ↑</button>
  </div>
  <div class="note">Resuelve IA puede cometer errores. Comprueba la información importante.</div>
 </div>
+<div id="historyModal" onclick="if(event.target===this)cerrarHistorial()">
+ <div class="history-box">
+  <div class="history-top"><h2>📚 Mis conversaciones</h2><button onclick="cerrarHistorial()">Cerrar ✕</button></div>
+  <div id="historyList"></div>
+ </div>
+</div>
 
 <script>
 const chat=document.getElementById("chat");
 const input=document.getElementById("message");
 let selectedImage=null;
+let conversaciones=[];
+let mensajesActuales=[];
+let conversacionId=null;
+
+try{
+ conversaciones=JSON.parse(localStorage.getItem("resuelve_historial")||"[]");
+ if(!Array.isArray(conversaciones))conversaciones=[];
+}catch(e){conversaciones=[];}
+
+function guardarConversacion(){
+ if(!mensajesActuales.length)return;
+ if(!conversacionId)conversacionId=Date.now();
+ const titulo=(mensajesActuales.find(m=>m.role==="user")?.text||"Nueva conversación").slice(0,45);
+ const datos={id:conversacionId,titulo,mensajes:mensajesActuales};
+ const index=conversaciones.findIndex(c=>c.id===conversacionId);
+ if(index>=0)conversaciones[index]=datos;
+ else conversaciones.unshift(datos);
+ try{
+  localStorage.setItem("resuelve_historial",JSON.stringify(conversaciones));
+ }catch(e){alert("No se pudo guardar el historial.");}
+}
+
+function guardarMensaje(role,text){
+ mensajesActuales.push({role,text});
+ guardarConversacion();
+}
 
 function addMessage(text,type){
  const div=document.createElement("div");
@@ -97,6 +128,62 @@ function addMessage(text,type){
  chat.appendChild(div);
  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
  return div;
+}
+
+function mostrarHistorial(){
+ const lista=document.getElementById("historyList");
+ lista.innerHTML="";
+ if(!conversaciones.length){
+  lista.textContent="Todavía no tienes conversaciones guardadas.";
+ }else{
+  conversaciones.forEach(c=>{
+   const fila=document.createElement("div");
+   fila.className="history-item";
+   const abrir=document.createElement("button");
+   abrir.className="open-chat";
+   abrir.textContent="💬 "+c.titulo;
+   abrir.onclick=()=>abrirConversacion(c.id);
+   const borrar=document.createElement("button");
+   borrar.textContent="🗑️";
+   borrar.onclick=()=>{
+    if(confirm("¿Borrar esta conversación?")){
+     conversaciones=conversaciones.filter(x=>x.id!==c.id);
+     localStorage.setItem("resuelve_historial",JSON.stringify(conversaciones));
+     mostrarHistorial();
+    }
+   };
+   fila.append(abrir,borrar);
+   lista.appendChild(fila);
+  });
+ }
+ document.getElementById("historyModal").style.display="flex";
+}
+
+function cerrarHistorial(){
+ document.getElementById("historyModal").style.display="none";
+}
+
+function abrirConversacion(id){
+ const c=conversaciones.find(x=>x.id===id);
+ if(!c)return;
+ conversacionId=c.id;
+ mensajesActuales=[...c.mensajes];
+ chat.innerHTML="";
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("suggestions").style.display="none";
+ mensajesActuales.forEach(m=>addMessage(m.text,m.role==="user"?"user":"bot"));
+ cerrarHistorial();
+}
+
+function nuevoChat(){
+ guardarConversacion();
+ conversacionId=null;
+ mensajesActuales=[];
+ chat.innerHTML="";
+ input.value="";
+ removeImage();
+ document.getElementById("welcome").style.display="block";
+ document.getElementById("suggestions").style.display="grid";
 }
 
 function suggest(text){
@@ -139,42 +226,35 @@ function fileToBase64(file){
 async function sendMessage(){
  const message=input.value.trim();
  if(!message&&!selectedImage)return;
-
  document.getElementById("welcome").style.display="none";
  document.getElementById("suggestions").style.display="none";
 
- if(selectedImage){
- const imageUrl=URL.createObjectURL(selectedImage);
- const div=document.createElement("div");
- div.className="msg user";
+ const image=selectedImage;
+ const userText=image?(message||"Analiza esta imagen") : message;
 
- const img=document.createElement("img");
- img.src=imageUrl;
- img.style.maxWidth="220px";
- img.style.maxHeight="220px";
- img.style.display="block";
- img.style.borderRadius="12px";
- img.style.marginBottom="8px";
-
- div.appendChild(img);
-
- if(message){
-  const text=document.createElement("div");
-  text.textContent=message;
-  div.appendChild(text);
+ if(image){
+  const div=document.createElement("div");
+  div.className="msg user";
+  const img=document.createElement("img");
+  img.src=URL.createObjectURL(image);
+  img.style.maxWidth="220px";
+  img.style.maxHeight="220px";
+  img.style.display="block";
+  img.style.borderRadius="12px";
+  img.style.marginBottom="8px";
+  div.appendChild(img);
+  const t=document.createElement("div");
+  t.textContent=userText;
+  div.appendChild(t);
+  chat.appendChild(div);
+  guardarMensaje("user","📷 Imagen enviada"+(message?" — "+message:""));
  }else{
-  const text=document.createElement("div");
-  text.textContent="Analiza esta imagen";
-  div.appendChild(text);
+  addMessage(message,"user");
+  guardarMensaje("user",message);
  }
 
- chat.appendChild(div);
-}else{
- addMessage(message,"user");
-}
- const image=selectedImage;
+ input.value="";
  removeImage();
-
  const loading=addMessage("Estoy pensando...","bot");
  const send=document.getElementById("send");
  send.disabled=true;
@@ -185,19 +265,20 @@ async function sendMessage(){
    body.imageBase64=await fileToBase64(image);
    body.imageMimeType=image.type;
   }
-
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify(body)
   });
-
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"No se pudo obtener respuesta.");
-
-  loading.textContent=data.answer||"No he podido generar una respuesta.";
+  const answer=data.answer||"No he podido generar una respuesta.";
+  loading.textContent=answer;
+  guardarMensaje("bot",answer);
  }catch(error){
-  loading.textContent="Ha ocurrido un error: "+error.message;
+  const errorText="Ha ocurrido un error: "+error.message;
+  loading.textContent=errorText;
+  guardarMensaje("bot",errorText);
  }
  send.disabled=false;
  input.focus();
