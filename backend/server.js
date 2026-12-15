@@ -2,16 +2,27 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import rateLimit from "express-rate-limit";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
-// Mostrar la página principal
-app.use(express.static("public"));
+// Servir correctamente la página principal
+const publicPath = path.join(__dirname, "public");
+
+app.use(express.static(publicPath));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(publicPath, "index.html"));
+});
 
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -26,7 +37,7 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Conectar con la inteligencia artificial
+// Conectar con Gemini
 app.post("/chat", async (req, res) => {
   try {
     const { message, imageBase64, imageMimeType } = req.body;
