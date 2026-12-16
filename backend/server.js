@@ -70,7 +70,13 @@ if (pdfBase64) {
       mime_type: pdfMimeType || "application/pdf",
       data: pdfBase64
     }
-  });
+  });const contents = [
+  ...history.map(m => ({
+    role: m.role === "bot" ? "model" : "user",
+    parts: [{ text: m.text }]
+  })),
+  { role: "user", parts }
+];
 }
     
 let data;
