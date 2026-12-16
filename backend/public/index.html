@@ -305,7 +305,10 @@ async function sendMessage(){
  send.disabled=true;
 
  try{
-  const body={message};
+  const body={
+  message,
+  history:mensajesActuales.slice(0,-1).slice(-10)
+};
 
   if(file){
    const base64=await fileToBase64(file);
