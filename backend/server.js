@@ -40,7 +40,7 @@ app.get("/health", (req, res) => {
 // Conectar con Gemini
 app.post("/chat", async (req, res) => {
   try {
-    const { message, imageBase64, imageMimeType } = req.body;
+    const { message, imageBase64, imageMimeType, pdfBase64, pdfMimeType } = req.body;
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
