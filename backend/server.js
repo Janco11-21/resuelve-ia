@@ -85,9 +85,14 @@ for(const model of models){
     {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        contents:[{parts}]
-      })
+body:JSON.stringify({
+  contents:[{parts}],
+  generationConfig:{
+    thinkingConfig:{
+      thinkingLevel:model==="gemini-3.8-flash"?"LOW":"MINIMAL"
+    }
+  }
+})
     }
   );
 
