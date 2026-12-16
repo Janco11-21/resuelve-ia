@@ -417,7 +417,8 @@ function hablar(texto){
 
  speechSynthesis.cancel();
 
- const voz=new SpeechSynthesisUtterance(texto);
+ const textoLimpio=texto.replace(/\*\*/g,"").replace(/\*/g,"").replace(/_/g,"").replace(/`/g,"").replace(/#+/g,"");
+const voz=new SpeechSynthesisUtterance(textoLimpio);
  const voces=speechSynthesis.getVoices();
  const nombre=document.getElementById("voiceSelect").value;
  const velocidad=parseFloat(document.getElementById("voiceRate").value);
