@@ -211,18 +211,33 @@ function suggest(text){
 function selectImage(event){
  const file=event.target.files[0];
  if(!file)return;
+
  if(file.size>7*1024*1024){
-  alert("La imagen no puede superar los 7 MB.");
+  alert("El archivo no puede superar los 7 MB.");
   event.target.value="";
   return;
  }
- if(!file.type.startsWith("image/")){
-  alert("Selecciona una imagen.");
+
+ if(!file.type.startsWith("image/")&&file.type!=="application/pdf"){
+  alert("Selecciona una imagen o un PDF.");
+  event.target.value="";
   return;
  }
+
  selectedImage=file;
- document.getElementById("previewImg").src=URL.createObjectURL(file);
- document.getElementById("preview").style.display="block";
+
+ const preview=document.getElementById("preview");
+ const img=document.getElementById("previewImg");
+
+ if(file.type==="application/pdf"){
+  img.style.display="none";
+  preview.insertAdjacentText("afterbegin","📄 "+file.name+" ");
+ }else{
+  img.style.display="inline";
+  img.src=URL.createObjectURL(file);
+ }
+
+ preview.style.display="block";
 }
 
 function removeImage(){
