@@ -255,31 +255,43 @@ function fileToBase64(file){
  });
 }
 
+
 async function sendMessage(){
  const message=input.value.trim();
  if(!message&&!selectedImage)return;
+
  document.getElementById("welcome").style.display="none";
  document.getElementById("suggestions").style.display="none";
 
- const image=selectedImage;
- const userText=image?(message||"Analiza esta imagen") : message;
+ const file=selectedImage;
+ const isPDF=file&&file.type==="application/pdf";
+ const userText=file?(message||(isPDF?"Analiza este PDF":"Analiza esta imagen")):message;
 
- if(image){
+ if(file){
   const div=document.createElement("div");
   div.className="msg user";
-  const img=document.createElement("img");
-  img.src=URL.createObjectURL(image);
-  img.style.maxWidth="220px";
-  img.style.maxHeight="220px";
-  img.style.display="block";
-  img.style.borderRadius="12px";
-  img.style.marginBottom="8px";
-  div.appendChild(img);
+
+  if(isPDF){
+   const pdf=document.createElement("div");
+   pdf.textContent="📄 Documento PDF: "+file.name;
+   div.appendChild(pdf);
+  }else{
+   const img=document.createElement("img");
+   img.src=URL.createObjectURL(file);
+   img.style.maxWidth="220px";
+   img.style.maxHeight="220px";
+   img.style.display="block";
+   img.style.borderRadius="12px";
+   img.style.marginBottom="8px";
+   div.appendChild(img);
+  }
+
   const t=document.createElement("div");
   t.textContent=userText;
   div.appendChild(t);
   chat.appendChild(div);
-  guardarMensaje("user","📷 Imagen enviada"+(message?" — "+message:""));
+
+  guardarMensaje("user",(isPDF?"📄 PDF enviado: ":"📷 Imagen enviada")+(message?" — "+message:""));
  }else{
   addMessage(message,"user");
   guardarMensaje("user",message);
@@ -287,35 +299,51 @@ async function sendMessage(){
 
  input.value="";
  removeImage();
+
  const loading=addMessage("Estoy pensando...","bot");
  const send=document.getElementById("send");
  send.disabled=true;
 
  try{
   const body={message};
-  if(image){
-   body.imageBase64=await fileToBase64(image);
-   body.imageMimeType=image.type;
+
+  if(file){
+   const base64=await fileToBase64(file);
+
+   if(isPDF){
+    body.pdfBase64=base64;
+    body.pdfMimeType="application/pdf";
+   }else{
+    body.imageBase64=base64;
+    body.imageMimeType=file.type;
+   }
   }
+
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify(body)
   });
+
   const data=await response.json();
+
   if(!response.ok)throw new Error(data.error||"No se pudo obtener respuesta.");
+
   const answer=data.answer||"No he podido generar una respuesta.";
   loading.textContent=answer;
-hablar(answer);
+  hablar(answer);
   guardarMensaje("bot",answer);
+
  }catch(error){
   const errorText="Ha ocurrido un error: "+error.message;
   loading.textContent=errorText;
   guardarMensaje("bot",errorText);
  }
+
  send.disabled=false;
  input.focus();
 }
+
 
 let reconocimiento=null;
 
