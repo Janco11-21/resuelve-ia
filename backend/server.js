@@ -77,7 +77,7 @@ let data;
 let apiStatus=500;
 let lastError="Error de Gemini";
 
-const models=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash"];
+const models=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.5-flash"];
 
 for(const model of models){
   const response=await fetch(
