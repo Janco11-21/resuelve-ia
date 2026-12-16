@@ -41,7 +41,7 @@ app.get("/health", (req, res) => {
 app.post("/chat", async (req, res) => {
   console.log("RECIBIDO MENSAJE DEL CHAT");
   try {
-    const { message, imageBase64, imageMimeType, pdfBase64, pdfMimeType } = req.body;
+    const { message, history = [], imageBase64, imageMimeType, pdfBase64, pdfMimeType } = req.body;
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
