@@ -78,7 +78,7 @@ textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:
  <div class="compose-inner">
 <button class="action" id="voiceBtn" onclick="iniciarVoz()">🎙️</button>
   <button class="action" onclick="document.getElementById('file').click()">＋</button>
-  <input id="file" type="file" accept="image/*" hidden onchange="selectImage(event)">
+  <input id="file" type="file" accept="image/*,application/pdf,.pdf" hidden onchange="selectImage(event)">
   <textarea id="message" placeholder="Escribe tu pregunta..." rows="1"></textarea>
   <button class="action send" id="send" onclick="sendMessage()">Enviar ↑</button>
  </div>
