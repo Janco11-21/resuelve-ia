@@ -83,6 +83,22 @@ textarea{flex:1;resize:none;background:transparent;color:white;border:0;outline:
   <button class="action send" id="send" onclick="sendMessage()">Enviar ↑</button>
  </div>
  <div class="note">Resuelve IA puede cometer errores. Comprueba la información importante.</div>
+ <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:white">
+ <label>🗣️ Voz:
+  <select id="voiceSelect" style="background:#29243f;color:white;padding:7px;border-radius:8px">
+   <option value="">Automática</option>
+  </select>
+ </label>
+ <label>⚡ Velocidad:
+  <select id="voiceRate" style="background:#29243f;color:white;padding:7px;border-radius:8px">
+   <option value="0.7">Lenta</option>
+   <option value="0.85">Tranquila</option>
+   <option value="1" selected>Normal</option>
+   <option value="1.15">Rápida</option>
+   <option value="1.3">Muy rápida</option>
+  </select>
+ </label>
+</div>
 </div>
 <div id="historyModal" onclick="if(event.target===this)cerrarHistorial()">
  <div class="history-box">
@@ -331,19 +347,47 @@ function iniciarVoz(){
   alert("No se pudo iniciar el micrófono. Inténtalo otra vez.");
  }
 }
+function cargarVoces(){
+ const selector=document.getElementById("voiceSelect");
+ if(!selector)return;
+
+ const voces=speechSynthesis.getVoices();
+ const anterior=selector.value;
+
+ selector.innerHTML='<option value="">Automática</option>';
+
+ voces.filter(v=>v.lang.toLowerCase().startsWith("es")).forEach(v=>{
+  const opcion=document.createElement("option");
+  opcion.value=v.name;
+  opcion.textContent=v.name+" ("+v.lang+")";
+  selector.appendChild(opcion);
+ });
+
+ selector.value=anterior;
+}
+
+speechSynthesis.onvoiceschanged=cargarVoces;
+cargarVoces();
+
 function hablar(texto){
  if(!("speechSynthesis" in window))return;
+
  speechSynthesis.cancel();
+
  const voz=new SpeechSynthesisUtterance(texto);
+ const voces=speechSynthesis.getVoices();
+ const nombre=document.getElementById("voiceSelect").value;
+ const velocidad=parseFloat(document.getElementById("voiceRate").value);
+
  voz.lang="es-ES";
- voz.rate=1;
+ voz.rate=velocidad||1;
+
+ if(nombre){
+  voz.voice=voces.find(v=>v.name===nombre)||null;
+ }
+
  speechSynthesis.speak(voz);
 }
-input.addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
 });
 </script>
 </body>
