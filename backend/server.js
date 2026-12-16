@@ -63,11 +63,7 @@ app.post("/chat", async (req, res) => {
         }
       });
     }
-
-    const response = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey,
-      {
-        if (pdfBase64) {
+if (pdfBase64) {
   parts.push({
     inline_data: {
       mime_type: pdfMimeType || "application/pdf",
@@ -75,6 +71,10 @@ app.post("/chat", async (req, res) => {
     }
   });
 }
+    const response = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey,
+      {
+        
         method: "POST",
         headers: {
           "Content-Type": "application/json"
